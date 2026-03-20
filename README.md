@@ -111,3 +111,29 @@ Ramesh Totager
 Full Stack Developer
 
 Skills: MERN, Java, C, Python
+
+Screenshots:
+Dashboard:
+<img width="1914" height="1001" alt="dashboard_view" src="https://github.com/user-attachments/assets/59744ed3-3cbe-4a7e-a07e-11157a61e43c" />
+Account creation:
+<img width="1338" height="939" alt="account_creation" src="https://github.com/user-attachments/assets/ebb42c29-297f-4e5c-8bfa-5315c111182f" />
+Sign in:
+<img width="983" height="881" alt="sign_in" src="https://github.com/user-attachments/assets/2f130790-3d43-418c-8760-e7879d94bb7b" />
+Events information:
+<img width="1897" height="840" alt="events" src="https://github.com/user-attachments/assets/ac032ab2-aa82-4f21-b3b4-f398c11b7afb" />
+Alumni profiles:
+<img width="1900" height="819" alt="alumni_view" src="https://github.com/user-attachments/assets/be9850a5-b17e-4297-85c9-d004e583ea9a" />
+Campus gallery:
+<img width="1891" height="868" alt="campus_gallery" src="https://github.com/user-attachments/assets/13211713-e198-4438-8ee2-8648b264833b" />
+Campus map:
+
+<img width="1902" height="857" alt="campus_map" src="https://github.com/user-attachments/assets/f6dca9ab-2793-4cc1-9ccd-aae5da0a3aaa" />
+Menu Bar:
+<img width="1882" height="825" alt="menu_bar" src="https://github.com/user-attachments/assets/d7fc9c0e-1cae-4371-bb9c-964e84de7ce0" />
+
+
+
+
+
+
+
