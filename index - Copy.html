@@ -1,0 +1,3569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BGMIT Alumni Portal - Connect, Network, and Grow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* All previous CSS styles remain the same */
+        /* Modal Styles */
+        .modal-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-closed {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .modal-open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-open .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        /* Social Login Styles */
+        .social-login-container {
+            margin: 1.5rem 0;
+        }
+
+        .social-login-divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+        }
+
+        .social-login-divider::before,
+        .social-login-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .social-login-divider span {
+            padding: 0 1rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .social-login-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .social-login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            background: white;
+            color: #374151;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .social-login-btn:hover {
+            background: #f9fafb;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .social-login-btn.google {
+            border-color: #db4437;
+            color: #db4437;
+        }
+
+        .social-login-btn.google:hover {
+            background: #fef2f2;
+        }
+
+        .social-login-btn.facebook {
+            border-color: #4267B2;
+            color: #4267B2;
+        }
+
+        .social-login-btn.facebook:hover {
+            background: #f0f2f5;
+        }
+
+        .social-login-btn.linkedin {
+            border-color: #0077b5;
+            color: #0077b5;
+        }
+
+        .social-login-btn.linkedin:hover {
+            background: #f3f7fa;
+        }
+
+        .social-login-btn i {
+            margin-right: 0.75rem;
+            font-size: 1.125rem;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .mobile-menu.open {
+            max-height: 300px;
+        }
+
+        /* Card Hover Effects */
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Fade In Animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* CAPTCHA Styles */
+        .captcha-container {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .captcha-challenge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .captcha-text {
+            font-family: monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 0.2em;
+            background: linear-gradient(45deg, #3b82f6, #1d4ed8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 0.5rem;
+            border: 1px dashed #d1d5db;
+            border-radius: 0.375rem;
+        }
+
+        .captcha-refresh {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .captcha-refresh:hover {
+            background: #2563eb;
+        }
+
+        .captcha-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+        }
+
+        .captcha-input.success {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .captcha-input.error {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .captcha-status {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .captcha-status.success {
+            color: #10b981;
+        }
+
+        .captcha-status.error {
+            color: #ef4444;
+        }
+
+        /* Image upload specific styles */
+        .image-upload-container {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+        
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        .profile-image:hover {
+            border-color: #3b82f6;
+        }
+        
+        .image-upload-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .image-upload-container:hover .image-upload-overlay {
+            opacity: 1;
+        }
+        
+        .image-upload-icon {
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .image-preview-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .image-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .image-action-btn {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.2s;
+        }
+        
+        .image-action-btn.remove {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .image-action-btn.remove:hover {
+            background-color: #dc2626;
+        }
+        
+        .image-action-btn.change {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .image-action-btn.change:hover {
+            background-color: #2563eb;
+        }
+        
+        .hidden {
+            display: none;
+        }
+
+        /* Profile History Styles */
+        .history-timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .history-timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.5rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+        
+        .history-item {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .history-item::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: 0.25rem;
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #3b82f6;
+        }
+        
+        .history-item-content {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border-left: 3px solid #3b82f6;
+        }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .sr-only:focus {
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #000;
+            color: #fff;
+            padding: 1rem;
+            z-index: 10000;
+            width: auto;
+            height: auto;
+            clip: auto;
+        }
+
+        /* Loading spinner */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error message styles */
+        .error-message {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+        }
+
+        .success-message {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #16a34a;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            margin-bottom: 1rem;
+        }
+
+        /* See More Button Styles */
+        .see-more-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+            padding: 1rem;
+        }
+
+        .see-more-btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .see-more-btn:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .see-more-btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading-more {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            color: #6b7280;
+        }
+
+        .no-more-profiles {
+            text-align: center;
+            padding: 1rem;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        /* Password strength indicator */
+        .password-strength {
+            margin-top: 0.5rem;
+            height: 4px;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .password-strength.weak {
+            background-color: #ef4444;
+            width: 25%;
+        }
+
+        .password-strength.fair {
+            background-color: #f59e0b;
+            width: 50%;
+        }
+
+        .password-strength.good {
+            background-color: #10b981;
+            width: 75%;
+        }
+
+        .password-strength.strong {
+            background-color: #10b981;
+            width: 100%;
+        }
+
+        /* Password toggle visibility */
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .password-input-container {
+            position: relative;
+        }
+        
+        /* Gallery Styles */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.5rem;
+            height: 200px;
+            cursor: pointer;
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+        
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            padding: 1rem;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+        
+        /* Map Styles */
+        .map-container {
+            width: 100%;
+            height: 400px;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        /* About Section Styles */
+        .about-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .about-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .campus-photo {
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .campus-photo:hover {
+            transform: scale(1.02);
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Skip to main content link for accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 bg-blue-600 text-white p-2 z-50">
+        Skip to main content
+    </a>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50" role="navigation" aria-label="Main navigation">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="h-10 w-10 bg-blue-600 rounded-full flex items-center justify-center overflow-hidden">
+                            <span class="text-white font-bold text-sm"></span>
+                            <img src="bgmit_logo.jpg" alt="bgm">
+                        </div>
+                        <span class="ml-2 text-xl font-bold text-blue-800">BGMIT-Connect</span>
+                    </div>
+                    <div class="hidden md:ml-6 md:flex md:space-x-8">
+                        <a href="#home" class="text-gray-900 hover:text-blue-700 px-3 py-2 text-sm font-medium">Home</a>
+                        <a href="#about" class="text-gray-500 hover:text-blue-700 px-3 py-2 text-sm font-medium">About BGMIT</a>
+                        <a href="#events" class="text-gray-500 hover:text-blue-700 px-3 py-2 text-sm font-medium">Events</a>
+                        <a href="#jobs" class="text-gray-500 hover:text-blue-700 px-3 py-2 text-sm font-medium">Careers</a>
+                        <a href="#news" class="text-gray-500 hover:text-blue-700 px-3 py-2 text-sm font-medium">News</a>
+                        <a href="#gallery" class="text-gray-500 hover:text-blue-700 px-3 py-2 text-sm font-medium">Gallery</a>
+                    </div>
+                </div>
+                <div class="flex items-center" id="navButtons">
+                    <button onclick="toggleLoginModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium mr-2">
+                        Sign In
+                    </button>
+                    <button id="joinNowButton" onclick="toggleRegisterModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                        Join Now
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="md:hidden ml-4" aria-label="Toggle mobile menu">
+                        <i class="fas fa-bars text-gray-600"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="mobile-menu md:hidden bg-white border-t border-gray-200">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#home" class="block text-gray-900 hover:text-blue-700 px-3 py-2 text-base font-medium" onclick="toggleMobileMenu()">Home</a>
+                <a href="#about" class="block text-gray-500 hover:text-blue-700 px-3 py-2 text-base font-medium" onclick="toggleMobileMenu()">About BGMIT</a>
+                <a href="#events" class="block text-gray-500 hover:text-blue-700 px-3 py-2 text-base font-medium" onclick="toggleMobileMenu()">Events</a>
+                <a href="#jobs" class="block text-gray-500 hover:text-blue-700 px-3 py-2 text-base font-medium" onclick="toggleMobileMenu()">Careers</a>
+                <a href="#news" class="block text-gray-500 hover:text-blue-700 px-3 py-2 text-base font-medium" onclick="toggleMobileMenu()">News</a>
+                <a href="#gallery" class="block text-gray-500 hover:text-blue-700 px-3 py-2 text-base font-medium" onclick="toggleMobileMenu()">Gallery</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section - Now at the top -->
+    <section id="home" class="relative bg-cover bg-center bg-no-repeat pt-12 pb-20 text-white" style="background-image: url('bgmitview.webp');">
+        <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-3xl md:text-6xl font-bold mb-6">
+                    Welcome to BGMIT Alumni Community
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">
+                    Reconnect with old friends, discover new opportunities, and stay engaged with your alma mater.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="heroJoinNowButton" onclick="toggleRegisterModal()" 
+                        class="bg-white text-blue-700 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition duration-300">
+                        Join Now
+                    </button>
+                    <button onclick="scrollToSection('features')" 
+                        class="border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-blue-700 transition duration-300">
+                        Explore Features
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- College Description Section with Photo - Now after hero -->
+        <section id="about" class="pt-24 pb-20 about-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">About BGMIT</h2>
+                    <p class="text-xl text-white/90 max-w-2xl mx-auto">
+                        Discover our prestigious institution dedicated to excellence in technical education
+                    </p>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <!-- Photo Section -->
+                    <div class="space-y-6">
+                        <div class="relative">
+                            <img src="princi.jpg" alt="principal" class="campus-photo w-full h-auto object-cover">
+                            <div class="absolute bottom-4 left-4 bg-black/50 text-white px-4 py-2 rounded-lg">
+                                <p class="font-semibold">Principal of BGMIT</p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="relative">
+                                <img src="bgmit2.jpeg" alt="BGMIT Library" class="campus-photo w-full h-40 object-cover">
+                                <div class="absolute bottom-2 left-2 bg-black/50 text-white px-2 py-1 rounded text-sm">
+                                    Library
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <img src="bgmit3.jpeg" alt="BGMIT Labs" class="campus-photo w-full h-40 object-cover">
+                                <div class="absolute bottom-2 left-2 bg-black/50 text-white px-2 py-1 rounded text-sm">
+                                    Labs
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- About Content -->
+                    <div class="about-content p-8">
+                        <div class="mb-8">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-4">BGMIT - Excellence in Education</h3>
+                            <p class="text-lg text-gray-700 leading-relaxed mb-6">
+                                BGMIT (Biluru Gurubasav Mahaswamiji Institute of Technology) is a premier educational institution dedicated to excellence in technical education. 
+                                Established with a vision to create skilled professionals who can contribute to society, BGMIT offers a range of undergraduate and postgraduate programs in engineering and technology.
+                            </p>
+                            <p class="text-lg text-gray-700 leading-relaxed mb-6">
+                                Our college is known for its state-of-the-art infrastructure, experienced faculty, and strong industry connections. We focus on 
+                                holistic development, encouraging students to participate in co-curricular and extracurricular activities alongside their academic pursuits.
+                            </p>
+                            <p class="text-lg text-gray-700 leading-relaxed">
+                                With a sprawling campus and modern facilities, BGMIT provides an ideal environment for learning, innovation, and personal growth. 
+                                Our alumni network spans across the globe, with graduates making significant contributions in various fields of technology and beyond.
+                            </p>
+                        </div>
+
+                        <!-- Quick Stats -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                            <div class="stats-card">
+                                <div class="text-3xl font-bold mb-2">1500+</div>
+                                <div class="text-sm opacity-90">Students</div>
+                            </div>
+                            <div class="stats-card">
+                                <div class="text-3xl font-bold mb-2">150+</div>
+                                <div class="text-sm opacity-90">Faculty</div>
+                            </div>
+                            <div class="stats-card">
+                                <div class="text-3xl font-bold mb-2">5</div>
+                                <div class="text-sm opacity-90">Departments</div>
+                            </div>
+                            <div class="stats-card">
+                                <div class="text-3xl font-bold mb-2">12+</div>
+                                <div class="text-sm opacity-90">Years</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-900 mb-12">Connect and Grow Together</h2>
+                
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="card-hover bg-white p-6 rounded-xl shadow-md text-center cursor-pointer" onclick="scrollToSection('directory')">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-users text-blue-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Network</h3>
+                        <p class="text-gray-600 mb-4">Connect with alumni across different industries and locations worldwide.</p>
+                        <div class="flex justify-center">
+                            <span class="text-blue-600 text-sm font-medium flex items-center">
+                                Explore Directory 
+                                <i class="fas fa-arrow-right ml-2 text-xs"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Feature 2 -->
+                    <div class="card-hover bg-white p-6 rounded-xl shadow-md text-center cursor-pointer group" onclick="scrollToSection('jobs')">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-green-200 transition-colors duration-300">
+                            <i class="fas fa-briefcase text-green-600 text-2xl group-hover:text-green-700 transition-colors duration-300"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3 group-hover:text-green-700 transition-colors duration-300">Career Opportunities</h3>
+                        <p class="text-gray-600 mb-4">Find job postings, mentorship programs, and career development resources.</p>
+                        <div class="flex justify-center">
+                            <span class="text-green-600 text-sm font-medium flex items-center group-hover:text-green-700 transition-colors duration-300">
+                                Browse Jobs 
+                                <i class="fas fa-arrow-right ml-2 text-xs transform group-hover:translate-x-1 transition-transform duration-300"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="card-hover bg-white p-6 rounded-xl shadow-md text-center cursor-pointer group" onclick="scrollToSection('events')">
+                        <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-purple-200 transition-colors duration-300">
+                            <i class="fas fa-calendar-alt text-purple-600 text-2xl group-hover:text-purple-700 transition-colors duration-300"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3 group-hover:text-purple-700 transition-colors duration-300">Events</h3>
+                        <p class="text-gray-600 mb-4">Attend reunions, webinars, and networking events both online and in-person.</p>
+                        <div class="flex justify-center">
+                            <span class="text-purple-600 text-sm font-medium flex items-center group-hover:text-purple-700 transition-colors duration-300">
+                                View Events 
+                                <i class="fas fa-arrow-right ml-2 text-xs transform group-hover:translate-x-1 transition-transform duration-300"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="card-hover bg-white p-6 rounded-xl shadow-md text-center">
+                        <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-graduation-cap text-yellow-600 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-3">Give Back</h3>
+                        <p class="text-gray-600">Support current students through mentorship and scholarship opportunities.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Location Section -->
+        <section id="location" class="py-20 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Visit Our Campus</h2>
+                    <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                        Located in the heart of the city, our campus offers state-of-the-art facilities for learning and innovation.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <div class="map-container">
+                           <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3828.70057377573!2d75.28514787417598!3d16.33823668438094!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc7403a4c215e2f%3A0xfb587de72521ec79!2sBiluru%20Gurubasav%20Mahaswamiji%20Institute%20of%20Technology%2C%20Mudhol!5e0!3m2!1sen!2sin!4v1763834348210!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-md p-6">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">BGMIT Campus</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <i class="fas fa-map-marker-alt text-blue-600 mt-1 mr-3"></i>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Address</h4>
+                                    <p class="text-gray-600">BGMIT Campus,Mudhol, Karnataka 587-313</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-phone text-blue-600 mt-1 mr-3"></i>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Phone</h4>
+                                    <p class="text-gray-600">08350-280404</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-envelope text-blue-600 mt-1 mr-3"></i>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Email:</h4>
+                                    <p class="text-gray-600">bvvsbgmit@gmail.com</p>
+                                    <a href="http://bgmitm.ac.in">BGMIT.ac.in</a>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <i class="fas fa-clock text-blue-600 mt-1 mr-3"></i>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Visiting Hours</h4>
+                                    <p class="text-gray-600">Monday - Friday: 9:00 AM - 5:00 PM</p>
+                                    <p class="text-gray-600">Saturday: 9:00 AM - 1:00 PM</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section id="gallery" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Campus Gallery</h2>
+                    <p class="text-xl text-gray-600">Take a visual tour of our beautiful campus and facilities</p>
+                </div>
+
+                <div class="gallery-grid">
+                    <!-- Gallery Item 1 -->
+                    <div class="gallery-item">
+                        <img src="bgmit1.jpeg" alt="BGMIT Main Building">
+                        <div class="gallery-overlay">
+                            <h3 class="font-semibold">Main Building</h3>
+                            <p class="text-sm">The iconic main building of BGMIT</p>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 2 -->
+                    <div class="gallery-item">
+                        <img src="bgmit2.jpeg" alt="Library">
+                        <div class="gallery-overlay">
+                            <h3 class="font-semibold">LAB's</h3>
+                            <p class="text-sm">Modern touch libraries.</p>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 3 -->
+                    <div class="gallery-item">
+                        <img src="bgmit3.jpeg" alt="Computer Lab">
+                        <div class="gallery-overlay">
+                            <h3 class="font-semibold">Computer Lab</h3>
+                            <p class="text-sm">State-of-the-art computer laboratories</p>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 4 -->
+                    <div class="gallery-item">
+                        <img src="auditorium.jpg" alt="Auditorium">
+                        <div class="gallery-overlay">
+                            <h3 class="font-semibold">Auditorium</h3>
+                            <p class="text-sm">Spacious auditorium for events and seminars</p>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 5 -->
+                    <div class="gallery-item">
+                        <img src="playground.jpeg" alt="Sports Ground">
+                        <div class="gallery-overlay">
+                            <h3 class="font-semibold">Sports Ground</h3>
+                            <p class="text-sm">Well-maintained sports facilities</p>
+                        </div>
+                    </div>
+
+                    <!-- Gallery Item 6 -->
+                    <div class="gallery-item">
+                        <img src="bgmit6.webp" alt="Cafeteria">
+                        <div class="gallery-overlay">
+                            <h3 class="font-semibold">Cafeteria</h3>
+                            <p class="text-sm">Modern and hygienic cafeteria</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Alumni Directory Preview -->
+        <section id="directory" class="py-20 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Alumni Directory</h2>
+                    <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                        Discover and connect with fellow alumni from your graduating class and beyond.
+                    </p>
+                </div>
+
+                <div id="alumniDirectoryContent">
+                    <!-- Search and filter section will be dynamically inserted here -->
+                    
+                    <!-- Alumni cards container -->
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="alumniCardsContainer">
+                        <!-- Alumni cards will be dynamically inserted here by JavaScript -->
+                    </div>
+                    
+                    <!-- See More section -->
+                    <div id="seeMoreSection" class="hidden">
+                        <div class="see-more-container">
+                            <button id="seeMoreBtn" class="see-more-btn" onclick="loadMoreProfiles()">
+                                <i class="fas fa-chevron-down"></i>
+                                See More Alumni
+                            </button>
+                        </div>
+                        <div id="loadingMore" class="loading-more hidden">
+                            <div class="loading mr-2"></div>
+                            Loading more alumni...
+                        </div>
+                        <div id="noMoreProfiles" class="no-more-profiles hidden">
+                            No more alumni profiles to load
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-12" id="directoryActionButton">
+                    <!-- This button will change based on login status and pagination -->
+                    <button onclick="showAllProfiles()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition duration-300 transform hover:scale-105">
+                        <i class="fas fa-users mr-2"></i>Join to Access Full Directory
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events Section -->
+        <section id="events" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Upcoming Events</h2>
+                    <p class="text-xl text-gray-600">Stay connected through our alumni events and activities</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Event 1 -->
+                    <div class="card-hover bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="relative">
+                            <div class="w-full h-48 bg-blue-200 flex items-center justify-center">
+                                <i class="fas fa-university text-blue-600 text-6xl"></i>
+                            </div>
+                            <div class="absolute top-4 left-4 bg-blue-600 text-white px-3 py-1 rounded-lg">
+                                <span class="font-bold">Nov 21 & 22</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Techathon-2025</h3>
+                            <p class="text-gray-600 mb-4">Our college is conducting an Internal Hackathon to select the Top 5 best-performing teams.</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500"><i class="fas fa-map-marker-alt mr-2"></i>Main Campus</span>
+                                <button onclick="toggleEventModal()" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    Details →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event 2 -->
+                    <div class="card-hover bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="relative">
+                            <div class="w-full h-48 bg-green-200 flex items-center justify-center">
+                                <i class="fas fa-tree text-green-600 text-6xl"></i>
+                            </div>
+                            <div class="absolute top-4 left-4 bg-green-600 text-white px-3 py-1 rounded-lg">
+                                <span class="font-bold">Nov 14</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">NavaSprash-2k25</h3>
+                            <p class="text-gray-600 mb-4">Welcoming Freshers to our CSE department.</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500"><i class="fas fa-clock mr-2"></i>9:00 AM</span>
+                                <button onclick="toggleEventModal()" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    Details →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event 3 -->
+                    <div class="card-hover bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="relative">
+                            <div class="w-full h-48 bg-purple-200 flex items-center justify-center">
+                                <i class="fas fa-star text-purple-600 text-6xl"></i>
+                            </div>
+                            <div class="absolute top-4 left-4 bg-purple-600 text-white px-3 py-1 rounded-lg">
+                                <span class="font-bold">Aug 10</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">College Main Event</h3>
+                            <p class="text-gray-600 mb-4">Annual cultural fest with performances, competitions, and alumni meet.</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500"><i class="fas fa-video mr-2"></i>Main Auditorium</span>
+                                <button onclick="toggleEventModal()" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    Details →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Job Opportunities -->
+        <section id="jobs" class="py-20 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Career Opportunities</h2>
+                    <p class="text-xl text-gray-600">Exclusive job postings for our alumni community</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Job 1 -->
+                    <div class="card-hover bg-white p-6 rounded-xl shadow-md">
+                        <div class="flex items-start mb-4">
+                            <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center mr-4">
+                                <i class="fas fa-code text-blue-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold">Senior Frontend Developer</h3>
+                                <p class="text-blue-600">TechInnovate Inc.</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4">Looking for experienced React developers to join our growing team. Remote work options available.</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">React</span>
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">TypeScript</span>
+                            <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">Remote</span>
+                        </div>
+                        <button onclick="toggleLoginModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-semibold">
+                            Apply Now
+                        </button>
+                    </div>
+
+                    <!-- Job 2 -->
+                    <div class="card-hover bg-white p-6 rounded-xl shadow-md">
+                        <div class="flex items-start mb-4">
+                            <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center mr-4">
+                                <i class="fas fa-chart-line text-green-600 text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold">Financial Analyst</h3>
+                                <p class="text-blue-600">Global Finance Partners</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4">Join our investment team analyzing market trends and providing strategic financial guidance.</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">Finance</span>
+                            <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm">Analysis</span>
+                            <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm">MBA Preferred</span>
+                        </div>
+                        <button onclick="toggleLoginModal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-semibold">
+                            Apply Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- News Section -->
+        <section id="news" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Alumni News & Updates</h2>
+                    <p class="text-xl text-gray-600">Stay informed about our community's achievements and activities</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- News 1 -->
+                    <div class="card-hover bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="w-full h-48 bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-flask text-blue-600 text-6xl"></i>
+                        </div>
+                        <div class="p-6">
+                            <span class="text-sm text-blue-600 font-semibold">RESEARCH • June 12, 2024</span>
+                            <h3 class="text-xl font-semibold my-3">Alumni Research Team Makes Breakthrough in Renewable Energy</h3>
+                            <p class="text-gray-600">Dr. Lisa Park's team develops innovative solar technology that could revolutionize clean energy.</p>
+                        </div>
+                    </div>
+
+                    <!-- News 2 -->
+                    <div class="card-hover bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="w-full h-48 bg-green-100 flex items-center justify-center">
+                            <i class="fas fa-hand-holding-usd text-green-600 text-6xl"></i>
+                        </div>
+                        <div class="p-6">
+                            <span class="text-sm text-green-600 font-semibold">GIVING • May 28, 2024</span>
+                            <h3 class="text-xl font-semibold my-3">Alumni Association Donates $2M for Student Scholarships</h3>
+                            <p class="text-gray-600">Generous contributions from our alumni community will support 100+ students next academic year.</p>
+                        </div>
+                    </div>
+
+                    <!-- News 3 -->
+                    <div class="card-hover bg-white rounded-xl shadow-md overflow-hidden">
+                        <div class="w-full h-48 bg-purple-100 flex items-center justify-center">
+                            <i class="fas fa-rocket text-purple-600 text-6xl"></i>
+                        </div>
+                        <div class="p-6">
+                            <span class="text-sm text-purple-600 font-semibold">SUCCESS • May 15, 2024</span>
+                            <h3 class="text-xl font-semibold my-3">Alumni Startup Secures $10M in Series A Funding</h3>
+                            <p class="text-gray-600">Tech company founded by recent graduates reaches major milestone in their growth journey.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="h-10 w-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold mb-4">
+                        <img src="bgmit_logo.jpg" alt="bgmit_logo">
+                    </div>
+                    <h3 class="text-xl font-bold mb-4">BGMIT-Connect</h3>
+                    <p class="text-gray-400">Connecting generations of graduates since 2013.</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#directory" class="text-gray-400 hover:text-white">Directory</a></li>
+                        <li><a href="#events" class="text-gray-400 hover:text-white">Events</a></li>
+                        <li><a href="#jobs" class="text-gray-400 hover:text-white">Careers</a></li>
+                        <li><a href="#news" class="text-gray-400 hover:text-white">News</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Resources</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Mentorship Program</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Career Services</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">Scholarships</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">FAQ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Contact</h4>
+                    <p class="text-gray-400 mb-2">bvvsbgmitm@gmail.com</p>
+                    <p class="text-gray-400">08350-280404</p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 BGMIT Alumni Association. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- All Modals remain exactly the same as your original file -->
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal-closed modal-container">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-900">Sign In</h3>
+                    <button onclick="toggleLoginModal()" class="text-gray-400 hover:text-gray-600" aria-label="Close login modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div id="loginError" class="error-message hidden"></div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Email</label>
+                        <input type="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2">Password</label>
+                        <div class="password-input-container">
+                            <input type="password" name="password" id="loginPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" required>
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('loginPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- CAPTCHA Section for Login -->
+                    <div class="mb-6">
+                        <div class="captcha-container">
+                            <div class="captcha-challenge">
+                                <div class="captcha-text" id="loginCaptchaText">ZLMX2B</div>
+                                <button type="button" class="captcha-refresh" id="refreshLoginCaptcha" aria-label="Refresh CAPTCHA">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                            <input type="text" 
+                                   id="loginCaptchaInput" 
+                                   class="captcha-input" 
+                                   placeholder="Enter the text above" 
+                                   maxlength="6"
+                                   required>
+                            <div class="captcha-status" id="loginCaptchaStatus">✓ CAPTCHA verified</div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 mb-4">
+                        Sign In
+                    </button>
+                    <div class="text-center">
+                        <a href="#" class="text-blue-600 hover:text-blue-800 text-sm" onclick="toggleForgotPasswordModal()">Forgot password?</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal-closed modal-container">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-900">Create Account</h3>
+                    <button onclick="toggleRegisterModal()" class="text-gray-400 hover:text-gray-600" aria-label="Close registration modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm">
+                    <div id="registerError" class="error-message hidden"></div>
+                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">First Name</label>
+                            <input id="firstName" type="text" name="firstName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">Last Name</label>
+                            <input id="lastName" type="text" name="lastName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Email</label>
+                        <input id="email" type="email" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Graduation Year</label>
+                        <input id="gradYear" type="number" name="gradYear" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Major/Department</label>
+                        <select id="department" name="department" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                            <option value="">Select your department</option>
+                            <option value="Computer Science and Engineering">Computer Science and Engineering</option>
+                            <option value="Civil Engineering">Civil Engineering</option>
+                            <option value="AI & ML">AI & ML</option>
+                            <option value="Mechanical Engineering">Mechanical Engineering</option>
+                            <option value="EC Engineering">EC Engineering</option>
+                            <option value="Robotics and Mechatronics">Robotics and Mechatronics</option>
+                            <option value="Psychology">Psychology</option>
+                            <option value="Commerce">Commerce</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Password</label>
+                        <div class="password-input-container">
+                            <input id="password" type="password" name="password" 
+                                   required 
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                   title="Password must be at least 6 characters long"
+                                   onkeyup="checkPasswordStrength(this.value)">
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('password')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div id="passwordStrength" class="password-strength"></div>
+                        <p class="mt-1 text-sm text-gray-500">
+                            Password must be at least 6 characters long
+                        </p>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Confirm Password</label>
+                        <div class="password-input-container">
+                            <input id="confirmPassword" type="password" name="confirmPassword" 
+                                   required 
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                   onkeyup="checkPasswordMatch()">
+                            <button type="button" class="password-toggle" onclick="togglePasswordVisibility('confirmPassword')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <p id="passwordMatchMessage" class="mt-1 text-sm text-gray-500"></p>
+                    </div>
+                    
+                    <!-- CAPTCHA Section -->
+                    <div class="mb-6">
+                        <div class="captcha-container">
+                            <div class="captcha-challenge">
+                                <div class="captcha-text" id="captchaText">ZLMX2B</div>
+                                <button type="button" class="captcha-refresh" id="refreshCaptcha" aria-label="Refresh CAPTCHA">
+                                    <i class="fas fa-redo"></i>
+                                </button>
+                            </div>
+                            <input type="text" 
+                                   id="captchaInput" 
+                                   class="captcha-input" 
+                                   placeholder="Enter the text above" 
+                                   maxlength="6"
+                                   required>
+                            <div class="captcha-status" id="captchaStatus">✓ CAPTCHA verified</div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700">
+                        Create Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal-closed modal-container">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-900">Reset Password</h3>
+                    <button onclick="toggleForgotPasswordModal()" class="text-gray-400 hover:text-gray-600" aria-label="Close forgot password modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <form id="forgotPasswordForm">
+                    <div id="forgotPasswordError" class="error-message hidden"></div>
+                    <div id="forgotPasswordSuccess" class="success-message hidden"></div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Email</label>
+                        <input type="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 mb-4">
+                        Send Reset Link
+                    </button>
+                    <div class="text-center">
+                        <a href="#" class="text-blue-600 hover:text-blue-800 text-sm" onclick="toggleLoginModal(); toggleForgotPasswordModal();">Back to Sign In</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Modal -->
+    <div id="eventModal" class="modal-closed modal-container">
+        <div class="modal-content max-w-2xl">
+            <div class="modal-header">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-900">Event Details</h3>
+                    <button onclick="toggleEventModal()" class="text-gray-400 hover:text-gray-600" aria-label="Close event modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="mb-6">
+                    <div class="w-full h-64 bg-blue-200 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-calendar-alt text-blue-600 text-8xl"></i>
+                    </div>
+                </div>
+                <h4 class="text-xl font-semibold mb-4">Annual Alumni Reunion 2024</h4>
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <p class="text-gray-600 mb-2"><i class="fas fa-calendar-alt mr-2"></i>June 15, 2024</p>
+                        <p class="text-gray-600 mb-2"><i class="fas fa-clock mr-2"></i>6:00 PM - 11:00 PM</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600 mb-2"><i class="fas fa-map-marker-alt mr-2"></i>University Main Campus</p>
+                        <p class="text-gray-600"><i class="fas fa-users mr-2"></i>200+ attendees expected</p>
+                    </div>
+                </div>
+                <p class="text-gray-700 mb-6">
+                    Join us for our annual alumni reunion! This is a fantastic opportunity to reconnect with old friends,
+                    meet new alumni, and celebrate our shared university experience. The evening will include dinner,
+                    drinks, networking opportunities, and special recognition of milestone graduation years.
+                </p>
+                <button onclick="toggleLoginModal()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700">
+                    RSVP Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Edit Modal -->
+    <div id="profileEditModal" class="modal-closed modal-container">
+        <div class="modal-content max-w-2xl">
+            <div class="modal-header">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-900">Edit Profile</h3>
+                    <button onclick="toggleProfileEditModal()" class="text-gray-400 hover:text-gray-600" aria-label="Close profile edit modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="tabs mb-6">
+                    <div class="flex border-b border-gray-200">
+                        <button id="profileTab" class="tab-button active py-2 px-4 font-medium text-blue-600 border-b-2 border-blue-600" onclick="switchTab('profile')">
+                            Profile Information
+                        </button>
+                        <button id="passwordTab" class="tab-button py-2 px-4 font-medium text-gray-500 hover:text-gray-700" onclick="switchTab('password')">
+                            Change Password
+                        </button>
+                    </div>
+                </div>
+
+                <div id="profileTabContent">
+                    <form id="profileEditForm">
+                        <div id="profileError" class="error-message hidden"></div>
+                        <!-- Profile Image Upload Section -->
+                        <div class="image-preview-container">
+                            <div class="image-upload-container">
+                                <img id="profileImagePreview" src="" alt="Profile Image" class="profile-image">
+                                <div class="image-upload-overlay">
+                                    <i class="fas fa-camera image-upload-icon"></i>
+                                </div>
+                                <input type="file" id="profileImageInput" accept="image/*" class="hidden">
+                            </div>
+                            <div class="image-actions">
+                                <button type="button" id="removeImageBtn" class="image-action-btn remove">
+                                    <i class="fas fa-trash mr-1"></i> Remove
+                                </button>
+                                <button type="button" id="changeImageBtn" class="image-action-btn change">
+                                    <i class="fas fa-edit mr-1"></i> Change
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-gray-700 mb-2">First Name</label>
+                                <input type="text" id="editFirstName" name="firstName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Last Name</label>
+                                <input type="text" id="editLastName" name="lastName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Email</label>
+                            <input type="email" id="editEmail" name="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" readonly>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Graduation Year</label>
+                            <input type="number" id="editGradYear" name="gradYear" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Major/Department</label>
+                            <select id="editDepartment" name="department" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                                <option value="">Select your department</option>
+                                <option value="Computer Science and Engineering">Computer Science and Engineering</option>
+                                <option value="Civil Engineering">Civil Engineering</option>
+                                <option value="AI & ML">AI & ML</option>
+                                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                <option value="EC Engineering">EC Engineering</option>
+                                <option value="Robotics and Mechatronics">Robotics and Mechatronics</option>
+                                <option value="Psychology">Psychology</option>
+                                <option value="Commerce">Commerce</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Current Position</label>
+                            <input type="text" id="editPosition" name="position" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., Senior Software Engineer">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Phone Number</label>
+                            <input type="tel" id="editPhone" name="phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="+91 1234567890">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Current Company</label>
+                            <input type="text" id="editCompany" name="company" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., Google, Microsoft">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Job Title</label>
+                            <input type="text" id="editJobTitle" name="jobTitle" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., Senior Software Engineer">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Location</label>
+                            <input type="text" id="editLocation" name="location" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., Bangalore, India">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">LinkedIn Profile</label>
+                            <input type="url" id="editLinkedIn" name="linkedin" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="https://linkedin.com/in/yourprofile">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Interests (comma separated)</label>
+                            <input type="text" id="editInterests" name="interests" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="e.g., Web Development, Machine Learning, Photography">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 mb-2">Bio</label>
+                            <textarea id="editBio" name="bio" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Tell us about yourself..."></textarea>
+                        </div>
+                        
+                        <div class="flex space-x-4">
+                            <button type="button" onclick="toggleProfileEditModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-3 rounded-lg font-semibold">
+                                Cancel
+                            </button>
+                            <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="passwordTabContent" class="hidden">
+                    <form id="passwordChangeForm">
+                        <div id="passwordError" class="error-message hidden"></div>
+                        <div id="passwordSuccess" class="success-message hidden"></div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">Current Password</label>
+                            <div class="password-input-container">
+                                <input type="password" id="currentPassword" name="currentPassword" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility('currentPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2">New Password</label>
+                            <div class="password-input-container">
+                                <input type="password" id="newPassword" name="newPassword" 
+                                       required 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                       onkeyup="checkPasswordStrength(this.value, 'newPasswordStrength')">
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility('newPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div id="newPasswordStrength" class="password-strength"></div>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Password must be at least 6 characters long
+                            </p>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 mb-2">Confirm New Password</label>
+                            <div class="password-input-container">
+                                <input type="password" id="confirmNewPassword" name="confirmNewPassword" 
+                                       required 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                       onkeyup="checkPasswordMatch('newPassword', 'confirmNewPassword', 'newPasswordMatchMessage')">
+                                <button type="button" class="password-toggle" onclick="togglePasswordVisibility('confirmNewPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <p id="newPasswordMatchMessage" class="mt-1 text-sm text-gray-500"></p>
+                        </div>
+                        
+                        <div class="flex space-x-4">
+                            <button type="button" onclick="toggleProfileEditModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 py-3 rounded-lg font-semibold">
+                                Cancel
+                            </button>
+                            <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold">
+                                Change Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Profile Modal -->
+    <div id="viewProfileModal" class="modal-closed modal-container">
+        <div class="modal-content max-w-4xl">
+            <div class="modal-header">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-2xl font-bold text-gray-900" id="viewProfileName">Alumni Profile</h3>
+                    <button onclick="toggleViewProfileModal()" class="text-gray-400 hover:text-gray-600" aria-label="Close profile modal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div id="viewProfileContent">
+                    <!-- Profile content will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================
+        // Global State and Configuration
+        // =========================
+        const API_BASE_URL = 'http://localhost:3000/api';
+        
+        let allAlumni = [];
+        let currentFilters = {
+            search: '',
+            year: '',
+            department: ''
+        };
+        let currentPage = 1;
+        const PROFILES_PER_PAGE = 6;
+        let totalAlumni = 0;
+        let isLoadingMore = false;
+        let currentProfileImageFile = null;
+
+        // =========================
+        // Social Login Functions
+        // =========================
+        function loginWithGoogle() {
+            // For demo purposes - in a real app, this would redirect to Google OAuth
+            alert('Google login would be implemented here. For demo, please use email login.');
+            // window.location.href = `${API_BASE_URL}/auth/google`;
+        }
+
+        function loginWithFacebook() {
+            // For demo purposes - in a real app, this would redirect to Facebook OAuth
+            alert('Facebook login would be implemented here. For demo, please use email login.');
+            // window.location.href = `${API_BASE_URL}/auth/facebook`;
+        }
+
+        function loginWithLinkedIn() {
+            // For demo purposes - in a real app, this would redirect to LinkedIn OAuth
+            alert('LinkedIn login would be implemented here. For demo, please use email login.');
+            // window.location.href = `${API_BASE_URL}/auth/linkedin`;
+        }
+
+        function registerWithGoogle() {
+            // For demo purposes - in a real app, this would redirect to Google OAuth
+            alert('Google registration would be implemented here. For demo, please use email registration.');
+            // window.location.href = `${API_BASE_URL}/auth/google`;
+        }
+
+        function registerWithFacebook() {
+            // For demo purposes - in a real app, this would redirect to Facebook OAuth
+            alert('Facebook registration would be implemented here. For demo, please use email registration.');
+            // window.location.href = `${API_BASE_URL}/auth/facebook`;
+        }
+
+        function registerWithLinkedIn() {
+            // For demo purposes - in a real app, this would redirect to LinkedIn OAuth
+            alert('LinkedIn registration would be implemented here. For demo, please use email registration.');
+            // window.location.href = `${API_BASE_URL}/auth/linkedin`;
+        }
+
+        // =========================
+        // API Functions
+        // =========================
+        async function apiCall(endpoint, options = {}) {
+            try {
+                const token = localStorage.getItem('token');
+                const headers = {
+                    ...options.headers
+                };
+
+                if (token && !options.noAuth) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    ...options,
+                    headers
+                });
+
+                // Check if response is OK
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                
+                // More specific error messages
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    throw new Error('Cannot connect to server. Please make sure the backend is running on port 3000.');
+                }
+                
+                throw new Error(error.message || 'Network error occurred');
+            }
+        }
+
+        // =========================
+        // Authentication Functions
+        // =========================
+        async function loginUser(email, password) {
+            try {
+                const response = await apiCall('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                localStorage.setItem('token', response.token);
+                localStorage.setItem('user', JSON.stringify(response.user));
+                
+                return response;
+            } catch (error) {
+                throw new Error('Login failed: Invalid email or password');
+            }
+        }
+
+        async function registerUser(userData) {
+            try {
+                const response = await apiCall('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                localStorage.setItem('token', response.token);
+                localStorage.setItem('user', JSON.stringify(response.user));
+                
+                return response;
+            } catch (error) {
+                throw new Error('Registration failed: ' + (error.message || 'Unknown error'));
+            }
+        }
+
+        async function updateUserProfile(userId, profileData) {
+            try {
+                const response = await apiCall(`/alumni/${userId}`, {
+                    method: 'PUT',
+                    body: profileData
+                });
+                return response;
+            } catch (error) {
+                throw new Error('Profile update failed: ' + error.message);
+            }
+        }
+
+        async function changePassword(userId, passwordData) {
+            try {
+                const response = await apiCall(`/alumni/${userId}/password`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(passwordData)
+                });
+                return response;
+            } catch (error) {
+                throw new Error('Password change failed: ' + error.message);
+            }
+        }
+
+        async function requestPasswordReset(email) {
+            try {
+                const response = await apiCall('/forgot-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email })
+                });
+                return response;
+            } catch (error) {
+                throw new Error('Password reset request failed: ' + error.message);
+            }
+        }
+
+        async function fetchAlumni(filters = {}, page = 1, limit = PROFILES_PER_PAGE) {
+            try {
+                const queryParams = new URLSearchParams();
+                Object.entries(filters).forEach(([key, value]) => {
+                    if (value) queryParams.append(key, value);
+                });
+                
+                queryParams.append('page', page);
+                queryParams.append('limit', limit);
+
+                const response = await apiCall(`/alumni?${queryParams}`);
+                return response;
+            } catch (error) {
+                console.error('Failed to fetch alumni:', error);
+                return { alumni: [], totalAlumni: 0, totalPages: 0 };
+            }
+        }
+
+        // =========================
+        // CAPTCHA Functions
+        // =========================
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let captcha = '';
+            for (let i = 0; i < 6; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return captcha;
+        }
+
+        function initializeCaptcha() {
+            // Initialize register modal CAPTCHA
+            const registerCaptchaText = document.getElementById('captchaText');
+            const registerRefreshBtn = document.getElementById('refreshCaptcha');
+            
+            if (registerCaptchaText) {
+                registerCaptchaText.textContent = generateCaptcha();
+            }
+            
+            if (registerRefreshBtn) {
+                registerRefreshBtn.addEventListener('click', function() {
+                    registerCaptchaText.textContent = generateCaptcha();
+                    const captchaInput = document.getElementById('captchaInput');
+                    const captchaStatus = document.getElementById('captchaStatus');
+                    if (captchaInput) captchaInput.value = '';
+                    if (captchaStatus) {
+                        captchaStatus.textContent = 'Enter the CAPTCHA text';
+                        captchaStatus.className = 'captcha-status';
+                    }
+                });
+            }
+
+            // Initialize login modal CAPTCHA
+            const loginCaptchaText = document.getElementById('loginCaptchaText');
+            const loginRefreshBtn = document.getElementById('refreshLoginCaptcha');
+            
+            if (loginCaptchaText) {
+                loginCaptchaText.textContent = generateCaptcha();
+            }
+            
+            if (loginRefreshBtn) {
+                loginRefreshBtn.addEventListener('click', function() {
+                    loginCaptchaText.textContent = generateCaptcha();
+                    const loginCaptchaInput = document.getElementById('loginCaptchaInput');
+                    const loginCaptchaStatus = document.getElementById('loginCaptchaStatus');
+                    if (loginCaptchaInput) loginCaptchaInput.value = '';
+                    if (loginCaptchaStatus) {
+                        loginCaptchaStatus.textContent = 'Enter the CAPTCHA text';
+                        loginCaptchaStatus.className = 'captcha-status';
+                    }
+                });
+            }
+
+            // Setup CAPTCHA validation
+            setupCaptchaValidation();
+        }
+
+        function setupCaptchaValidation() {
+            // Register modal CAPTCHA validation
+            const registerCaptchaInput = document.getElementById('captchaInput');
+            const registerCaptchaText = document.getElementById('captchaText');
+            const registerCaptchaStatus = document.getElementById('captchaStatus');
+            
+            if (registerCaptchaInput && registerCaptchaText && registerCaptchaStatus) {
+                registerCaptchaInput.addEventListener('input', function() {
+                    validateCaptcha(this.value, registerCaptchaText.textContent, registerCaptchaStatus, this);
+                });
+            }
+
+            // Login modal CAPTCHA validation
+            const loginCaptchaInput = document.getElementById('loginCaptchaInput');
+            const loginCaptchaText = document.getElementById('loginCaptchaText');
+            const loginCaptchaStatus = document.getElementById('loginCaptchaStatus');
+            
+            if (loginCaptchaInput && loginCaptchaText && loginCaptchaStatus) {
+                loginCaptchaInput.addEventListener('input', function() {
+                    validateCaptcha(this.value, loginCaptchaText.textContent, loginCaptchaStatus, this);
+                });
+            }
+        }
+
+        function validateCaptcha(input, expected, statusElement, inputElement) {
+            if (input === '') {
+                statusElement.textContent = 'Enter the CAPTCHA text';
+                statusElement.className = 'captcha-status';
+                inputElement.className = 'captcha-input';
+            } else if (input === expected) {
+                statusElement.textContent = '✓ CAPTCHA verified';
+                statusElement.className = 'captcha-status success';
+                inputElement.className = 'captcha-input success';
+            } else {
+                statusElement.textContent = '✗ CAPTCHA does not match';
+                statusElement.className = 'captcha-status error';
+                inputElement.className = 'captcha-input error';
+            }
+        }
+
+        // =========================
+        // Password Functions
+        // =========================
+        function checkPasswordStrength(password, strengthElementId = 'passwordStrength') {
+            const strengthElement = document.getElementById(strengthElementId);
+            if (!strengthElement) return;
+
+            // Reset classes
+            strengthElement.className = 'password-strength';
+            
+            if (password.length === 0) {
+                return;
+            }
+            
+            let strength = 0;
+            
+            // Check password length
+            if (password.length >= 6) strength += 1;
+            if (password.length >= 8) strength += 1;
+            
+            // Check for mixed case
+            if (password.match(/([a-z].*[A-Z])|([A-Z].*[a-z])/)) strength += 1;
+            
+            // Check for numbers
+            if (password.match(/([0-9])/)) strength += 1;
+            
+            // Check for special characters
+            if (password.match(/([!,%,&,@,#,$,^,*,?,_,~])/)) strength += 1;
+            
+            // Update the strength indicator
+            if (strength < 2) {
+                strengthElement.className = 'password-strength weak';
+            } else if (strength === 2) {
+                strengthElement.className = 'password-strength fair';
+            } else if (strength === 3) {
+                strengthElement.className = 'password-strength good';
+            } else {
+                strengthElement.className = 'password-strength strong';
+            }
+        }
+
+        function checkPasswordMatch(passwordFieldId = 'password', confirmFieldId = 'confirmPassword', messageElementId = 'passwordMatchMessage') {
+            const password = document.getElementById(passwordFieldId).value;
+            const confirmPassword = document.getElementById(confirmFieldId).value;
+            const messageElement = document.getElementById(messageElementId);
+            
+            if (!messageElement) return;
+            
+            if (confirmPassword === '') {
+                messageElement.textContent = '';
+                messageElement.className = 'mt-1 text-sm text-gray-500';
+            } else if (password === confirmPassword) {
+                messageElement.textContent = '✓ Passwords match';
+                messageElement.className = 'mt-1 text-sm text-green-600';
+            } else {
+                messageElement.textContent = '✗ Passwords do not match';
+                messageElement.className = 'mt-1 text-sm text-red-600';
+            }
+        }
+
+        function togglePasswordVisibility(fieldId) {
+            const passwordField = document.getElementById(fieldId);
+            const toggleButton = passwordField.parentNode.querySelector('.password-toggle i');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleButton.className = 'fas fa-eye-slash';
+            } else {
+                passwordField.type = 'password';
+                toggleButton.className = 'fas fa-eye';
+            }
+        }
+
+        // =========================
+        // Image Upload Functions
+        // =========================
+        function setupImageUpload() {
+            const profileImageInput = document.getElementById('profileImageInput');
+            const profileImagePreview = document.getElementById('profileImagePreview');
+            const removeImageBtn = document.getElementById('removeImageBtn');
+            const changeImageBtn = document.getElementById('changeImageBtn');
+            const imageUploadContainer = document.querySelector('.image-upload-container');
+
+            if (profileImageInput && profileImagePreview) {
+                // Click on image container to trigger file input
+                imageUploadContainer.addEventListener('click', function() {
+                    profileImageInput.click();
+                });
+
+                // Handle file selection
+                profileImageInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        if (file.size > 5 * 1024 * 1024) { // 5MB limit
+                            alert('Image size should be less than 5MB');
+                            return;
+                        }
+
+                        if (!file.type.match('image.*')) {
+                            alert('Please select a valid image file');
+                            return;
+                        }
+
+                        currentProfileImageFile = file;
+
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            profileImagePreview.src = e.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+
+                // Remove image
+                if (removeImageBtn) {
+                    removeImageBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        profileImagePreview.src = '';
+                        profileImageInput.value = '';
+                        currentProfileImageFile = null;
+                    });
+                }
+
+                // Change image
+                if (changeImageBtn) {
+                    changeImageBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        profileImageInput.click();
+                    });
+                }
+            }
+        }
+
+        // =========================
+        // Modal functionality
+        // =========================
+        function toggleLoginModal() {
+            const modal = document.getElementById('loginModal');
+            modal.classList.toggle('modal-closed');
+            modal.classList.toggle('modal-open');
+            
+            // Reset CAPTCHA when opening modal
+            if (modal.classList.contains('modal-open')) {
+                const loginCaptchaText = document.getElementById('loginCaptchaText');
+                if (loginCaptchaText) {
+                    loginCaptchaText.textContent = generateCaptcha();
+                }
+                const loginCaptchaInput = document.getElementById('loginCaptchaInput');
+                const loginCaptchaStatus = document.getElementById('loginCaptchaStatus');
+                if (loginCaptchaInput) loginCaptchaInput.value = '';
+                if (loginCaptchaStatus) {
+                    loginCaptchaStatus.textContent = 'Enter the CAPTCHA text';
+                    loginCaptchaStatus.className = 'captcha-status';
+                }
+                
+                // Clear any error messages
+                const errorDiv = document.getElementById('loginError');
+                if (errorDiv) {
+                    errorDiv.classList.add('hidden');
+                    errorDiv.textContent = '';
+                }
+            }
+            
+            // Prevent body scrolling when modal is open
+            if (modal.classList.contains('modal-open')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function toggleRegisterModal() {
+            const modal = document.getElementById('registerModal');
+            modal.classList.toggle('modal-closed');
+            modal.classList.toggle('modal-open');
+            
+            // Reset CAPTCHA when opening modal
+            if (modal.classList.contains('modal-open')) {
+                const captchaText = document.getElementById('captchaText');
+                if (captchaText) {
+                    captchaText.textContent = generateCaptcha();
+                    }
+                const captchaInput = document.getElementById('captchaInput');
+                const captchaStatus = document.getElementById('captchaStatus');
+                if (captchaInput) captchaInput.value = '';
+                if (captchaStatus) {
+                    captchaStatus.textContent = 'Enter the CAPTCHA text';
+                    captchaStatus.className = 'captcha-status';
+                }
+                
+                // Clear any error messages
+                const errorDiv = document.getElementById('registerError');
+                if (errorDiv) {
+                    errorDiv.classList.add('hidden');
+                    errorDiv.textContent = '';
+                }
+            }
+            
+            // Prevent body scrolling when modal is open
+            if (modal.classList.contains('modal-open')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function toggleForgotPasswordModal() {
+            const modal = document.getElementById('forgotPasswordModal');
+            modal.classList.toggle('modal-closed');
+            modal.classList.toggle('modal-open');
+            
+            // Clear any error messages
+            if (modal.classList.contains('modal-open')) {
+                const errorDiv = document.getElementById('forgotPasswordError');
+                const successDiv = document.getElementById('forgotPasswordSuccess');
+                if (errorDiv) {
+                    errorDiv.classList.add('hidden');
+                    errorDiv.textContent = '';
+                }
+                if (successDiv) {
+                    successDiv.classList.add('hidden');
+                    successDiv.textContent = '';
+                }
+            }
+            
+            // Prevent body scrolling when modal is open
+            if (modal.classList.contains('modal-open')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function toggleEventModal() {
+            const modal = document.getElementById('eventModal');
+            modal.classList.toggle('modal-closed');
+            modal.classList.toggle('modal-open');
+            
+            // Prevent body scrolling when modal is open
+            if (modal.classList.contains('modal-open')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function toggleProfileEditModal() {
+            const modal = document.getElementById('profileEditModal');
+            modal.classList.toggle('modal-closed');
+            modal.classList.toggle('modal-open');
+            
+            // If opening the modal, load current user data and switch to profile tab
+            if (modal.classList.contains('modal-open')) {
+                loadProfileData();
+                switchTab('profile');
+            } else {
+                // Reset image file when closing modal
+                currentProfileImageFile = null;
+            }
+            
+            // Prevent body scrolling when modal is open
+            if (modal.classList.contains('modal-open')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function toggleViewProfileModal() {
+            const modal = document.getElementById('viewProfileModal');
+            modal.classList.toggle('modal-closed');
+            modal.classList.toggle('modal-open');
+            
+            // Prevent body scrolling when modal is open
+            if (modal.classList.contains('modal-open')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('open');
+        }
+
+        // =========================
+        // Profile Tab Functionality
+        // =========================
+        function switchTab(tabName) {
+            // Update tab buttons
+            const profileTab = document.getElementById('profileTab');
+            const passwordTab = document.getElementById('passwordTab');
+            
+            const profileContent = document.getElementById('profileTabContent');
+            const passwordContent = document.getElementById('passwordTabContent');
+            
+            if (tabName === 'profile') {
+                profileTab.classList.add('active', 'text-blue-600', 'border-blue-600');
+                profileTab.classList.remove('text-gray-500');
+                passwordTab.classList.remove('active', 'text-blue-600', 'border-blue-600');
+                passwordTab.classList.add('text-gray-500');
+                
+                profileContent.classList.remove('hidden');
+                passwordContent.classList.add('hidden');
+            } else if (tabName === 'password') {
+                passwordTab.classList.add('active', 'text-blue-600', 'border-blue-600');
+                passwordTab.classList.remove('text-gray-500');
+                profileTab.classList.remove('active', 'text-blue-600', 'border-blue-600');
+                profileTab.classList.add('text-gray-500');
+                
+                passwordContent.classList.remove('hidden');
+                profileContent.classList.add('hidden');
+                
+                // Clear password fields when switching to password tab
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmNewPassword').value = '';
+                document.getElementById('newPasswordStrength').className = 'password-strength';
+                document.getElementById('newPasswordMatchMessage').textContent = '';
+                document.getElementById('newPasswordMatchMessage').className = 'mt-1 text-sm text-gray-500';
+            }
+        }
+
+        // =========================
+        // Navigation and UI Functions
+        // =========================
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                const offsetTop = element.offsetTop - 80;
+                window.scrollTo({
+                    top: offsetTop,
+                    behavior: 'smooth'
+                });
+            }
+        }
+
+        function updateUIAfterLogin(user) {
+            const navButtons = document.getElementById('navButtons');
+            const joinNowButton = document.getElementById('joinNowButton');
+            const heroJoinNowButton = document.getElementById('heroJoinNowButton');
+            
+            if (navButtons) {
+                navButtons.innerHTML = `
+                    <span class="text-gray-700 mr-4 hidden md:inline">Welcome, ${user.firstName}!</span>
+                    <button onclick="toggleProfileEditModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium mr-2">
+                        <i class="fas fa-user mr-1"></i> Profile
+                    </button>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                        Logout
+                    </button>
+                `;
+            }
+            
+            // Hide Join Now buttons after login
+            if (joinNowButton) {
+                joinNowButton.style.display = 'none';
+            }
+            if (heroJoinNowButton) {
+                heroJoinNowButton.style.display = 'none';
+            }
+            
+            renderAlumniCards();
+        }
+
+        function checkLoginStatus() {
+            const user = localStorage.getItem('user');
+            const token = localStorage.getItem('token');
+            if (user && token) {
+                updateUIAfterLogin(JSON.parse(user));
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            location.reload();
+        }
+
+        // =========================
+        // Alumni Directory Functions
+        // =========================
+        async function renderAlumniCards() {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            
+            if (user) {
+                await showAllProfiles();
+            } else {
+                showSamplePreview();
+            }
+        }
+
+        function showSamplePreview() {
+            const container = document.getElementById('alumniCardsContainer');
+            const actionButton = document.getElementById('directoryActionButton');
+            
+            if (container) {
+                container.innerHTML = `
+                    <div class="col-span-3">
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Sample Preview Cards -->
+                            <div class="bg-white rounded-lg shadow-md overflow-hidden border-2 border-dashed border-gray-300">
+                                <div class="w-full h-48 bg-gradient-to-r from-blue-400 to-blue-600 flex items-center justify-center">
+                                    <i class="fas fa-user-graduate text-white text-4xl"></i>
+                                </div>
+                                <div class="p-6 text-center">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <i class="fas fa-lock text-blue-500"></i>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Alumni Profile</h3>
+                                    <p class="text-gray-500 text-sm mb-4">Join to view complete alumni directory</p>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg shadow-md overflow-hidden border-2 border-dashed border-gray-300">
+                                <div class="w-full h-48 bg-gradient-to-r from-green-400 to-green-600 flex items-center justify-center">
+                                    <i class="fas fa-network-wired text-white text-4xl"></i>
+                                </div>
+                                <div class="p-6 text-center">
+                                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <i class="fas fa-lock text-green-500"></i>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Connect & Network</h3>
+                                    <p class="text-gray-500 text-sm mb-4">Build professional relationships</p>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white rounded-lg shadow-md overflow-hidden border-2 border-dashed border-gray-300">
+                                <div class="w-full h-48 bg-gradient-to-r from-purple-400 to-purple-600 flex items-center justify-center">
+                                    <i class="fas fa-handshake text-white text-4xl"></i>
+                                </div>
+                                <div class="p-6 text-center">
+                                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                                        <i class="fas fa-lock text-purple-500"></i>
+                                    </div>
+                                    <h3 class="text-lg font-semibold text-gray-700 mb-2">Mentorship</h3>
+                                    <p class="text-gray-500 text-sm mb-4">Get guidance from experienced alumni</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            if (actionButton) {
+                actionButton.innerHTML = `
+                    <button onclick="toggleLoginModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition duration-300 transform hover:scale-105">
+                        <i class="fas fa-users mr-2"></i>Join to Access Full Directory
+                    </button>
+                `;
+            }
+        }
+
+        async function showAllProfiles() {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            
+            if (!user) {
+                toggleLoginModal();
+                return;
+            }
+
+            try {
+                // Reset pagination
+                currentPage = 1;
+                
+                const response = await fetchAlumni(currentFilters, currentPage, PROFILES_PER_PAGE);
+                allAlumni = response.alumni || [];
+                totalAlumni = response.totalAlumni || 0;
+                
+                displayAllProfiles(allAlumni);
+                updateDirectoryHeader(totalAlumni);
+                
+                // Update the action button
+                const actionButton = document.getElementById('directoryActionButton');
+                if (actionButton) {
+                    actionButton.innerHTML = createActionButtons();
+                }
+                
+                // Show or hide the "See More" section
+                updateSeeMoreSection();
+            } catch (error) {
+                console.error('Failed to load profiles:', error);
+                displayAllProfiles([]);
+            }
+        }
+
+        function createActionButtons() {
+            return `
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="toggleSearchFilters()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold">
+                        <i class="fas fa-search mr-2"></i>Search & Filter
+                    </button>
+                    <button onclick="refreshProfiles()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+            `;
+        }
+
+        function displayAllProfiles(profiles) {
+            const container = document.getElementById('alumniCardsContainer');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+            if (!container) {
+                console.error('alumniCardsContainer not found');
+                return;
+            }
+
+            // Only clear the container if we're on the first page
+            if (currentPage === 1) {
+                container.innerHTML = '';
+            }
+
+            if (profiles.length === 0 && currentPage === 1) {
+                container.innerHTML = `
+                    <div class="col-span-3 text-center py-12">
+                        <i class="fas fa-users text-gray-400 text-6xl mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-600 mb-2">No Profiles Found</h3>
+                        <p class="text-gray-500">Try adjusting your search criteria.</p>
+                        <button onclick="clearFilters()" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+                            Clear Filters
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            profiles.forEach((alumni, index) => {
+                const isCurrentUser = user && alumni._id === user._id;
+                const profileWithUserFlag = {
+                    ...alumni,
+                    isCurrentUser: isCurrentUser,
+                    avatarColor: getAvatarColor(index)
+                };
+                container.appendChild(createAlumniCard(profileWithUserFlag));
+            });
+        }
+
+        function createAlumniCard(alumni) {
+            const card = document.createElement('article');
+            card.className = `card-hover bg-white rounded-lg shadow-md overflow-hidden fade-in ${
+                alumni.isCurrentUser ? 'border-2 border-green-500 ring-2 ring-green-200' : ''
+            }`;
+            card.setAttribute('data-alumni-id', alumni._id);
+            
+            card.innerHTML = `
+                <div class="card-content">
+                    ${createAlumniCardContent(alumni)}
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function createAlumniCardContent(alumni) {
+            const colorClasses = {
+                blue: 'bg-blue-100 text-blue-500',
+                green: 'bg-green-100 text-green-500',
+                purple: 'bg-purple-100 text-purple-500',
+                indigo: 'bg-indigo-100 text-indigo-500',
+                pink: 'bg-pink-100 text-pink-500',
+                yellow: 'bg-yellow-100 text-yellow-500',
+                red: 'bg-red-100 text-red-500'
+            };
+
+            const badgeColors = {
+                blue: 'bg-blue-100 text-blue-800',
+                green: 'bg-green-100 text-green-800',
+                purple: 'bg-purple-100 text-purple-800',
+                red: 'bg-red-100 text-red-800',
+                yellow: 'bg-yellow-100 text-yellow-800',
+                indigo: 'bg-indigo-100 text-indigo-800',
+                pink: 'bg-pink-100 text-pink-800'
+            };
+
+            const initials = `${alumni.firstName?.charAt(0) || ''}${alumni.lastName?.charAt(0) || ''}`.toUpperCase();
+            
+            // Use profile image if available, otherwise use initials
+            const profileImageContent = alumni.profileImageUrl ? 
+                `<img src="${alumni.profileImageUrl}" alt="${alumni.firstName} ${alumni.lastName}" class="w-full h-48 object-cover">` :
+                `<div class="w-full h-48 ${colorClasses[alumni.avatarColor]} flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="text-4xl font-bold opacity-80">${initials}</div>
+                        <div class="text-sm mt-2 opacity-70">${alumni.department || 'Alumni'}</div>
+                    </div>
+                </div>`;
+            
+            return `
+                <div class="relative">
+                    ${profileImageContent}
+                    ${alumni.isCurrentUser ? `
+                        <div class="absolute inset-0 bg-green-500 bg-opacity-10"></div>
+                    ` : ''}
+                </div>
+                ${alumni.isCurrentUser ? `
+                    <div class="absolute top-4 right-4 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold flex items-center">
+                        <i class="fas fa-user-check mr-1"></i> You
+                    </div>
+                ` : ''}
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-semibold text-gray-900">${alumni.firstName} ${alumni.lastName}</h3>
+                        ${alumni.isCurrentUser ? `
+                            <i class="fas fa-edit text-blue-500 cursor-pointer hover:text-blue-700 transition-colors" onclick="editMyProfile()" title="Edit Profile"></i>
+                        ` : ''}
+                    </div>
+                    
+                    <!-- Company Information -->
+                    ${alumni.company ? `
+                        <p class="text-green-600 font-medium mb-2 flex items-center">
+                            <i class="fas fa-building mr-2"></i>
+                            ${alumni.company}
+                            ${alumni.jobTitle ? ` - ${alumni.jobTitle}` : ''}
+                        </p>
+                    ` : ''}
+                    
+                    <div class="space-y-2 mb-4">
+                        <p class="text-gray-600 flex items-center">
+                            <i class="fas fa-graduation-cap mr-2 text-blue-500"></i>
+                            ${alumni.degree || alumni.department || 'Not specified'}
+                        </p>
+                        <p class="text-blue-600 flex items-center">
+                            <i class="fas fa-calendar-alt mr-2"></i>
+                            Class of ${alumni.graduationYear || 'N/A'}
+                        </p>
+                        <p class="text-gray-700 font-medium flex items-center">
+                            <i class="fas fa-briefcase mr-2 text-green-500"></i>
+                            ${alumni.position || 'Alumni'}
+                        </p>
+                        ${alumni.location && alumni.location !== 'Not specified' ? `
+                            <p class="text-gray-600 flex items-center">
+                                <i class="fas fa-map-marker-alt mr-2 text-red-500"></i>
+                                ${alumni.location}
+                            </p>
+                        ` : ''}
+                    </div>
+
+                    ${alumni.interests && alumni.interests.length > 0 ? `
+                        <div class="mb-4">
+                            <p class="text-sm text-gray-500 mb-2">Interests:</p>
+                            <div class="flex flex-wrap gap-1">
+                                ${alumni.interests.slice(0, 3).map((interest, index) => {
+                                    const colors = Object.keys(badgeColors);
+                                    const color = colors[index % colors.length];
+                                    return `<span class="${badgeColors[color]} px-2 py-1 rounded-full text-xs">${interest}</span>`;
+                                }).join('')}
+                                ${alumni.interests.length > 3 ? `<span class="bg-gray-100 text-gray-600 px-2 py-1 rounded-full text-xs">+${alumni.interests.length - 3} more</span>` : ''}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    ${!alumni.isCurrentUser ? `
+                        <div class="flex space-x-2">
+                            <button onclick="connectWithAlumni('${alumni._id}')" 
+                                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 rounded text-sm font-medium transition-colors flex items-center justify-center">
+                                <i class="fas fa-handshake mr-1"></i> Connect
+                            </button>
+                            <button onclick="viewAlumniProfile('${alumni._id}')" 
+                                    class="flex-1 border border-gray-300 hover:bg-gray-100 text-gray-700 py-2 px-3 rounded text-sm font-medium transition-colors flex items-center justify-center">
+                                <i class="fas fa-eye mr-1"></i> View
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="space-y-3">
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
+                                <p class="text-green-700 text-sm font-medium">
+                                    <i class="fas fa-star mr-1"></i>This is your public profile
+                                </p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="editMyProfile()" 
+                                        class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-3 rounded text-sm font-medium transition-colors flex items-center justify-center">
+                                    <i class="fas fa-edit mr-1"></i> Edit
+                                </button>
+                                <button onclick="deleteProfile('${alumni._id}')" 
+                                        class="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-3 rounded text-sm font-medium transition-colors flex items-center justify-center">
+                                    <i class="fas fa-trash-alt mr-1"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function getAvatarColor(index) {
+            const colors = ['blue', 'green', 'purple', 'indigo', 'pink', 'yellow', 'red'];
+            return colors[index % colors.length];
+        }
+
+        // =========================
+        // "See More" Functionality
+        // =========================
+        async function loadMoreProfiles() {
+            if (isLoadingMore) return;
+            
+            isLoadingMore = true;
+            
+            // Show loading state
+            const seeMoreBtn = document.getElementById('seeMoreBtn');
+            const loadingMore = document.getElementById('loadingMore');
+            const noMoreProfiles = document.getElementById('noMoreProfiles');
+            
+            if (seeMoreBtn) seeMoreBtn.classList.add('hidden');
+            if (loadingMore) loadingMore.classList.remove('hidden');
+            if (noMoreProfiles) noMoreProfiles.classList.add('hidden');
+            
+            try {
+                currentPage++;
+                const response = await fetchAlumni(currentFilters, currentPage, PROFILES_PER_PAGE);
+                const newProfiles = response.alumni || [];
+                
+                if (newProfiles.length > 0) {
+                    allAlumni = [...allAlumni, ...newProfiles];
+                    displayAllProfiles(newProfiles);
+                }
+                
+                // Update the "See More" section
+                updateSeeMoreSection();
+                
+            } catch (error) {
+                console.error('Failed to load more profiles:', error);
+                // Revert page counter on error
+                currentPage--;
+            } finally {
+                isLoadingMore = false;
+                
+                // Reset loading state
+                if (loadingMore) loadingMore.classList.add('hidden');
+            }
+        }
+
+        function updateSeeMoreSection() {
+            const seeMoreSection = document.getElementById('seeMoreSection');
+            const seeMoreBtn = document.getElementById('seeMoreBtn');
+            const loadingMore = document.getElementById('loadingMore');
+            const noMoreProfiles = document.getElementById('noMoreProfiles');
+            
+            if (!seeMoreSection) return;
+            
+            // Calculate if there are more profiles to load
+            const totalPages = Math.ceil(totalAlumni / PROFILES_PER_PAGE);
+            const hasMoreProfiles = currentPage < totalPages;
+            
+            if (totalAlumni > PROFILES_PER_PAGE) {
+                seeMoreSection.classList.remove('hidden');
+                
+                if (hasMoreProfiles) {
+                    seeMoreBtn.classList.remove('hidden');
+                    loadingMore.classList.add('hidden');
+                    noMoreProfiles.classList.add('hidden');
+                } else {
+                    seeMoreBtn.classList.add('hidden');
+                    loadingMore.classList.add('hidden');
+                    noMoreProfiles.classList.remove('hidden');
+                }
+            } else {
+                seeMoreSection.classList.add('hidden');
+            }
+        }
+
+        // =========================
+        // Profile Edit Functions
+        // =========================
+        function editMyProfile() {
+            toggleProfileEditModal();
+        }
+
+        function loadProfileData() {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!user) return;
+
+            // Populate form fields with user data
+            document.getElementById('editFirstName').value = user.firstName || '';
+            document.getElementById('editLastName').value = user.lastName || '';
+            document.getElementById('editEmail').value = user.email || '';
+            document.getElementById('editGradYear').value = user.graduationYear || '';
+            
+            // Set department select value
+            const departmentSelect = document.getElementById('editDepartment');
+            if (departmentSelect && user.department) {
+                departmentSelect.value = user.department;
+            }
+            
+            document.getElementById('editPosition').value = user.position || '';
+            document.getElementById('editLocation').value = user.location || '';
+            document.getElementById('editPhone').value = user.phone || '';
+            document.getElementById('editCompany').value = user.company || '';
+            document.getElementById('editJobTitle').value = user.jobTitle || '';
+            document.getElementById('editLinkedIn').value = user.linkedin || '';
+            document.getElementById('editInterests').value = Array.isArray(user.interests) ? 
+                user.interests.join(', ') : '';
+            document.getElementById('editBio').value = user.bio || '';
+
+            // Set profile image if available
+            const profileImagePreview = document.getElementById('profileImagePreview');
+            if (user.profileImageUrl && user.profileImageUrl !== '') {
+                profileImagePreview.src = user.profileImageUrl;
+            } else {
+                profileImagePreview.src = '';
+            }
+        }
+
+        async function updateProfile(formData) {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!user) return;
+
+            try {
+                // Create FormData for file upload
+                const submitData = new FormData();
+                
+                // Add all form fields
+                submitData.append('firstName', formData.get('firstName'));
+                submitData.append('lastName', formData.get('lastName'));
+                submitData.append('gradYear', formData.get('gradYear'));
+                submitData.append('department', formData.get('department'));
+                submitData.append('position', formData.get('position'));
+                submitData.append('location', formData.get('location'));
+                submitData.append('phone', formData.get('phone'));
+                submitData.append('company', formData.get('company'));
+                submitData.append('jobTitle', formData.get('jobTitle'));
+                submitData.append('linkedin', formData.get('linkedin'));
+                submitData.append('interests', formData.get('interests'));
+                submitData.append('bio', formData.get('bio'));
+
+                // Add profile image if selected
+                if (currentProfileImageFile) {
+                    submitData.append('profileImage', currentProfileImageFile);
+                }
+
+                // Update profile data
+                const response = await updateUserProfile(user._id, submitData);
+                
+                // Update local storage with new user data
+                const updatedUser = { ...user, ...response.alumni };
+                localStorage.setItem('user', JSON.stringify(updatedUser));
+                
+                alert('Profile updated successfully!');
+                toggleProfileEditModal();
+                await showAllProfiles(); // Refresh the alumni directory
+
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                alert('Failed to update profile: ' + error.message);
+            }
+        }
+
+        async function updatePassword(formData) {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!user) return;
+
+            try {
+                const currentPassword = formData.get('currentPassword');
+                const newPassword = formData.get('newPassword');
+                const confirmNewPassword = formData.get('confirmNewPassword');
+
+                // Validate passwords match
+                if (newPassword !== confirmNewPassword) {
+                    throw new Error('New passwords do not match');
+                }
+
+                // Validate password strength
+                if (newPassword.length < 6) {
+                    throw new Error('Password must be at least 6 characters long');
+                }
+
+                const passwordData = {
+                    currentPassword,
+                    newPassword
+                };
+
+                // Update password
+                const response = await changePassword(user._id, passwordData);
+                
+                // Show success message
+                const errorDiv = document.getElementById('passwordError');
+                const successDiv = document.getElementById('passwordSuccess');
+                if (errorDiv) errorDiv.classList.add('hidden');
+                if (successDiv) {
+                    successDiv.classList.remove('hidden');
+                    successDiv.textContent = 'Password changed successfully!';
+                }
+                
+                // Clear form
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmNewPassword').value = '';
+                document.getElementById('newPasswordStrength').className = 'password-strength';
+                document.getElementById('newPasswordMatchMessage').textContent = '';
+                
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    if (successDiv) successDiv.classList.add('hidden');
+                }, 3000);
+
+            } catch (error) {
+                console.error('Error updating password:', error);
+                const errorDiv = document.getElementById('passwordError');
+                const successDiv = document.getElementById('passwordSuccess');
+                if (successDiv) successDiv.classList.add('hidden');
+                if (errorDiv) {
+                    errorDiv.classList.remove('hidden');
+                    errorDiv.textContent = error.message;
+                }
+            }
+        }
+
+        // =========================
+        // View Profile Functions
+        // =========================
+        async function viewAlumniProfile(alumniId) {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!user) {
+                alert('Please sign in to view alumni profiles');
+                toggleLoginModal();
+                return;
+            }
+
+            try {
+                const alumni = await apiCall(`/alumni/${alumniId}`);
+                showProfileModal(alumni);
+            } catch (error) {
+                alert('Failed to load profile: ' + error.message);
+            }
+        }
+
+        function showProfileModal(alumni) {
+            const modal = document.getElementById('viewProfileModal');
+            const profileName = document.getElementById('viewProfileName');
+            const profileContent = document.getElementById('viewProfileContent');
+            
+            // Set profile name
+            profileName.textContent = `${alumni.firstName} ${alumni.lastName}'s Profile`;
+            
+            const initials = `${alumni.firstName?.charAt(0) || ''}${alumni.lastName?.charAt(0) || ''}`.toUpperCase();
+            
+            // Use profile image if available
+            const profileImageContent = alumni.profileImageUrl ? 
+                `<img src="${alumni.profileImageUrl}" alt="${alumni.firstName} ${alumni.lastName}" class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-blue-200">` :
+                `<div class="w-32 h-32 rounded-full mx-auto mb-4 bg-blue-100 flex items-center justify-center border-4 border-blue-200">
+                    <span class="text-2xl font-bold text-blue-600">${initials}</span>
+                </div>`;
+            
+            profileContent.innerHTML = `
+                <div class="grid md:grid-cols-3 gap-6 mb-6">
+                    <div class="text-center">
+                        <div class="relative inline-block">
+                            ${profileImageContent}
+                        </div>
+                        <h4 class="font-semibold text-lg">${alumni.position || 'Alumni'}</h4>
+                        <p class="text-gray-600">${alumni.company || 'Not specified'}</p>
+                        ${alumni.jobTitle ? `<p class="text-gray-500 text-sm mt-1">${alumni.jobTitle}</p>` : ''}
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h5 class="font-semibold text-gray-700 mb-3">Contact Information</h5>
+                            <div class="space-y-2">
+                                ${alumni.email ? `
+                                    <div class="flex items-center">
+                                        <i class="fas fa-envelope text-blue-500 mr-3 w-5"></i>
+                                        <span class="text-gray-700">${alumni.email}</span>
+                                    </div>
+                                ` : ''}
+                                ${alumni.phone ? `
+                                    <div class="flex items-center">
+                                        <i class="fas fa-phone text-green-500 mr-3 w-5"></i>
+                                        <span class="text-gray-700">${alumni.phone}</span>
+                                    </div>
+                                ` : ''}
+                                ${alumni.location ? `
+                                    <div class="flex items-center">
+                                        <i class="fas fa-map-marker-alt text-red-500 mr-3 w-5"></i>
+                                        <span class="text-gray-700">${alumni.location}</span>
+                                    </div>
+                                ` : ''}
+                                ${alumni.linkedin ? `
+                                    <div class="flex items-center">
+                                        <i class="fab fa-linkedin text-blue-600 mr-3 w-5"></i>
+                                        <a href="${alumni.linkedin}" target="_blank" class="text-blue-600 hover:underline">LinkedIn Profile</a>
+                                    </div>
+                                ` : ''}
+                            </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white rounded-lg border border-gray-200 p-4">
+                        <h5 class="font-semibold text-gray-700 mb-3 flex items-center">
+                            <i class="fas fa-graduation-cap text-blue-500 mr-2"></i>
+                            Education
+                        </h5>
+                        <div class="space-y-2">
+                            <div>
+                                <p class="font-medium">BGMIT</p>
+                                <p class="text-gray-600">${alumni.department || 'Not specified'}</p>
+                                <p class="text-blue-600 text-sm">Class of ${alumni.graduationYear || 'N/A'}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg border border-gray-200 p-4">
+                        <h5 class="font-semibold text-gray-700 mb-3 flex items-center">
+                            <i class="fas fa-briefcase text-green-500 mr-2"></i>
+                            Professional Information
+                        </h5>
+                        <div class="space-y-2">
+                            ${alumni.company ? `
+                                <div>
+                                    <p class="font-medium">${alumni.company}</p>
+                                    ${alumni.jobTitle ? `<p class="text-gray-600">${alumni.jobTitle}</p>` : ''}
+                                    <p class="text-gray-500 text-sm">${alumni.position || 'Alumni'}</p>
+                                </div>
+                            ` : `
+                                <p class="text-gray-500">No professional information available</p>
+                            `}
+                        </div>
+                    </div>
+                </div>
+
+                ${alumni.interests && alumni.interests.length > 0 ? `
+                    <div class="mb-6">
+                        <h5 class="font-semibold text-gray-700 mb-3 flex items-center">
+                            <i class="fas fa-star text-yellow-500 mr-2"></i>
+                            Interests & Skills
+                        </h5>
+                        <div class="flex flex-wrap gap-2">
+                            ${alumni.interests.map(interest => `
+                                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">${interest}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${alumni.bio ? `
+                    <div class="mb-6">
+                        <h5 class="font-semibold text-gray-700 mb-3 flex items-center">
+                            <i class="fas fa-user text-purple-500 mr-2"></i>
+                            About
+                        </h5>
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <p class="text-gray-700 leading-relaxed">${alumni.bio}</p>
+                        </div>
+                    </div>
+                ` : ''}
+
+                <div class="flex justify-end space-x-3 mt-6 pt-4 border-t">
+                    <button onclick="connectWithAlumni('${alumni._id}')" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition-colors flex items-center">
+                        <i class="fas fa-handshake mr-2"></i>Connect
+                    </button>
+                    <button onclick="toggleViewProfileModal()" 
+                            class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-6 py-2 rounded-lg font-semibold transition-colors">
+                        Close
+                    </button>
+                </div>
+            `;
+            
+            // Show the modal
+            toggleViewProfileModal();
+        }
+
+        // =========================
+        // Connect Function
+        // =========================
+        function connectWithAlumni(alumniId) {
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+            if (user) {
+                alert(`Connection request sent!`);
+            } else {
+                alert('Please sign in to connect with alumni');
+                toggleLoginModal();
+            }
+        }
+
+        // =========================
+        // Search and Filter Functions
+        // =========================
+        function toggleSearchFilters() {
+            const searchSection = document.getElementById('searchFiltersSection');
+            if (!searchSection) {
+                createSearchFilters();
+            } else {
+                searchSection.classList.toggle('hidden');
+            }
+        }
+
+        function createSearchFilters() {
+            const directoryContent = document.getElementById('alumniDirectoryContent');
+            if (!directoryContent) return;
+
+            // Remove existing search section if any
+            const existingSearch = document.getElementById('searchFiltersSection');
+            if (existingSearch) {
+                existingSearch.remove();
+            }
+
+            const searchSection = document.createElement('div');
+            searchSection.id = 'searchFiltersSection';
+            searchSection.className = 'bg-white rounded-lg shadow-md p-6 mb-8';
+            searchSection.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Search & Filter Alumni</h3>
+                    <button onclick="toggleSearchFilters()" class="text-gray-400 hover:text-gray-600" aria-label="Close search filters">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                id="searchInput"
+                                placeholder="Search by name, degree, department..." 
+                                class="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                value="${currentFilters.search}"
+                                onkeyup="debouncedSearch()"
+                            >
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Graduation Year</label>
+                        <select 
+                            id="yearFilter"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            onchange="applyFilters()"
+                        >
+                            <option value="">All Years</option>
+                            ${generateYearOptions()}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Department</label>
+                        <select 
+                            id="departmentFilter"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            onchange="applyFilters()"
+                        >
+                            <option value="">All Departments</option>
+                            <option value="Computer Science and Engineering">Computer Science & Engineering</option>
+                            <option value="Civil Engineering">Civil Engineering</option>
+                            <option value="AI & ML">AI & ML</option>
+                            <option value="Mechanical Engineering">Mechanical Engineering</option>
+                            <option value="EC Engineering">EC Engineering</option>
+                            <option value="Robotics and Mechatronics">Robotics & Mechatronics</option>
+                            <option value="Psychology">Psychology</option>
+                            <option value="Commerce">Commerce</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center mt-4">
+                    <div class="text-sm text-gray-600">
+                        ${getActiveFiltersText()}
+                    </div>
+                    <button onclick="clearFilters()" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        Clear All Filters
+                    </button>
+                </div>
+            `;
+
+            // Set current filter values
+            const yearFilter = searchSection.querySelector('#yearFilter');
+            const departmentFilter = searchSection.querySelector('#departmentFilter');
+            if (yearFilter) yearFilter.value = currentFilters.year;
+            if (departmentFilter) departmentFilter.value = currentFilters.department;
+
+            directoryContent.insertBefore(searchSection, directoryContent.firstChild);
+        }
+
+        function generateYearOptions() {
+            const currentYear = new Date().getFullYear();
+            let options = '';
+            for (let year = currentYear + 2; year >= 2010; year--) {
+                options += `<option value="${year}">Class of ${year}</option>`;
+            }
+            return options;
+        }
+
+        function getActiveFiltersText() {
+            const activeFilters = [];
+            if (currentFilters.search) activeFilters.push(`Search: "${currentFilters.search}"`);
+            if (currentFilters.year) activeFilters.push(`Year: ${currentFilters.year}`);
+            if (currentFilters.department) activeFilters.push(`Dept: ${currentFilters.department}`);
+            
+            return activeFilters.length > 0 ? `Active filters: ${activeFilters.join(', ')}` : 'No active filters';
+        }
+
+        // Debounce function to limit API calls during search
+        let debounceTimer;
+        function debouncedSearch() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                currentFilters.search = document.getElementById('searchInput').value;
+                applyFilters();
+            }, 500);
+        }
+
+        async function applyFilters() {
+            const searchInput = document.getElementById('searchInput');
+            const yearFilter = document.getElementById('yearFilter');
+            const departmentFilter = document.getElementById('departmentFilter');
+
+            currentFilters = {
+                search: searchInput ? searchInput.value : '',
+                year: yearFilter ? yearFilter.value : '',
+                department: departmentFilter ? departmentFilter.value : ''
+            };
+
+            // Reset pagination when filters change
+            currentPage = 1;
+            await showAllProfiles();
+        }
+
+        async function clearFilters() {
+            currentFilters = {
+                search: '',
+                year: '',
+                department: ''
+            };
+
+            const searchSection = document.getElementById('searchFiltersSection');
+            if (searchSection) {
+                searchSection.remove();
+            }
+
+            // Reset pagination when clearing filters
+            currentPage = 1;
+            await showAllProfiles();
+        }
+
+        function updateDirectoryHeader(profileCount) {
+            const directoryContent = document.getElementById('alumniDirectoryContent');
+            if (!directoryContent) return;
+
+            let existingHeader = directoryContent.querySelector('.directory-header');
+            if (existingHeader) {
+                existingHeader.remove();
+            }
+
+            const header = document.createElement('div');
+            header.className = 'directory-header bg-white rounded-lg shadow-sm p-4 mb-6';
+            
+            let filterText = '';
+            if (currentFilters.search || currentFilters.year || currentFilters.department) {
+                const activeFilters = [];
+                if (currentFilters.search) activeFilters.push(`"${currentFilters.search}"`);
+                if (currentFilters.year) activeFilters.push(`Class of ${currentFilters.year}`);
+                if (currentFilters.department) activeFilters.push(currentFilters.department);
+                
+                filterText = ` • Filtered by: ${activeFilters.join(', ')}`;
+            }
+
+            header.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            Showing ${Math.min(profileCount, currentPage * PROFILES_PER_PAGE)} of ${profileCount} alumni profiles
+                        </h3>
+                        <p class="text-sm text-gray-600">
+                            ${filterText || 'All registered alumni and students'}
+                        </p>
+                    </div>
+                    <button onclick="toggleSearchFilters()" class="mt-2 sm:mt-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                        <i class="fas fa-filter mr-2"></i>Filter Results
+                    </button>
+                </div>
+            `;
+
+            const searchSection = document.getElementById('searchFiltersSection');
+            if (searchSection) {
+                directoryContent.insertBefore(header, searchSection.nextSibling);
+            } else {
+                directoryContent.insertBefore(header, directoryContent.firstChild);
+            }
+        }
+
+        async function refreshProfiles() {
+            // Reset pagination when refreshing
+            currentPage = 1;
+            await showAllProfiles();
+        }
+
+        // =========================
+        // Form Handling and Initialization
+        // =========================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize CAPTCHA functionality
+            initializeCaptcha();
+            
+            // Setup image upload functionality
+            setupImageUpload();
+            
+            // Login form
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    // Show loading state
+                    const submitBtn = loginForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<div class="loading"></div> Signing In...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const formData = new FormData(loginForm);
+                        const email = formData.get('email');
+                        const password = formData.get('password');
+
+                        // Validate CAPTCHA for login
+                        const loginCaptchaInput = document.getElementById('loginCaptchaInput');
+                        const loginCaptchaText = document.getElementById('loginCaptchaText');
+                        if (loginCaptchaInput && loginCaptchaText) {
+                            if (loginCaptchaInput.value !== loginCaptchaText.textContent) {
+                                throw new Error('Please enter the correct CAPTCHA');
+                            }
+                        }
+
+                        const response = await loginUser(email, password);
+                        
+                        // Show success message
+                        const errorDiv = document.getElementById('loginError');
+                        if (errorDiv) {
+                            errorDiv.classList.remove('hidden');
+                            errorDiv.classList.remove('error-message');
+                            errorDiv.classList.add('success-message');
+                            errorDiv.textContent = 'Login successful!';
+                        }
+                        
+                        setTimeout(() => {
+                            toggleLoginModal();
+                            loginForm.reset();
+                            updateUIAfterLogin(response.user);
+                        }, 1000);
+                        
+                    } catch (error) {
+                        // Show error message
+                        const errorDiv = document.getElementById('loginError');
+                        if (errorDiv) {
+                            errorDiv.classList.remove('hidden');
+                            errorDiv.textContent = error.message;
+                        }
+                    } finally {
+                        // Reset button state
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+            
+            // Register form
+            const registerForm = document.getElementById('registerForm');
+            if (registerForm) {
+                registerForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    // Show loading state
+                    const submitBtn = registerForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<div class="loading"></div> Creating Account...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const formData = new FormData(registerForm);
+                        const userData = {
+                            firstName: formData.get('firstName'),
+                            lastName: formData.get('lastName'),
+                            email: formData.get('email'),
+                            gradYear: parseInt(formData.get('gradYear')),
+                            department: formData.get('department'),
+                            password: formData.get('password')
+                        };
+
+                        // Validate CAPTCHA for registration
+                        const captchaInput = document.getElementById('captchaInput');
+                        const captchaText = document.getElementById('captchaText');
+                        if (captchaInput && captchaText) {
+                            if (captchaInput.value !== captchaText.textContent) {
+                                throw new Error('Please enter the correct CAPTCHA');
+                            }
+                        }
+
+                        // Validate required fields
+                        if (!userData.firstName || !userData.lastName || !userData.email || !userData.gradYear || !userData.department || !userData.password) {
+                            throw new Error('All fields are required');
+                        }
+
+                        // Validate email format
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (!emailRegex.test(userData.email)) {
+                            throw new Error('Please enter a valid email address');
+                        }
+
+                        // Validate password length
+                        if (userData.password.length < 6) {
+                            throw new Error('Password must be at least 6 characters long');
+                        }
+
+                        // Validate password match
+                        const confirmPassword = document.getElementById('confirmPassword').value;
+                        if (userData.password !== confirmPassword) {
+                            throw new Error('Passwords do not match');
+                        }
+
+                        const response = await registerUser(userData);
+                        
+                        // Show success message
+                        const errorDiv = document.getElementById('registerError');
+                        if (errorDiv) {
+                            errorDiv.classList.remove('hidden');
+                            errorDiv.classList.remove('error-message');
+                            errorDiv.classList.add('success-message');
+                            errorDiv.textContent = 'Account created successfully!';
+                        }
+                        
+                        setTimeout(() => {
+                            toggleRegisterModal();
+                            registerForm.reset();
+                            updateUIAfterLogin(response.user);
+                        }, 1000);
+                        
+                    } catch (error) {
+                        console.error('Registration error:', error);
+                        // Show error message
+                        const errorDiv = document.getElementById('registerError');
+                        if (errorDiv) {
+                            errorDiv.classList.remove('hidden');
+                            errorDiv.textContent = error.message;
+                        }
+                    } finally {
+                        // Reset button state
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+            
+            // Forgot password form
+            const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+            if (forgotPasswordForm) {
+                forgotPasswordForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    // Show loading state
+                    const submitBtn = forgotPasswordForm.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<div class="loading"></div> Sending...';
+                    submitBtn.disabled = true;
+
+                    try {
+                        const formData = new FormData(forgotPasswordForm);
+                        const email = formData.get('email');
+
+                        // Validate email
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (!emailRegex.test(email)) {
+                            throw new Error('Please enter a valid email address');
+                        }
+
+                        const response = await requestPasswordReset(email);
+                        
+                        // Show success message
+                        const errorDiv = document.getElementById('forgotPasswordError');
+                        const successDiv = document.getElementById('forgotPasswordSuccess');
+                        if (errorDiv) errorDiv.classList.add('hidden');
+                        if (successDiv) {
+                            successDiv.classList.remove('hidden');
+                            successDiv.textContent = 'Password reset link sent to your email!';
+                        }
+                        
+                        // Clear form
+                        forgotPasswordForm.reset();
+                        
+                    } catch (error) {
+                        console.error('Password reset error:', error);
+                        // Show error message
+                        const errorDiv = document.getElementById('forgotPasswordError');
+                        const successDiv = document.getElementById('forgotPasswordSuccess');
+                        if (successDiv) successDiv.classList.add('hidden');
+                        if (errorDiv) {
+                            errorDiv.classList.remove('hidden');
+                            errorDiv.textContent = error.message;
+                        }
+                    } finally {
+                        // Reset button state
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+            
+            // Profile edit form
+            const profileEditForm = document.getElementById('profileEditForm');
+            if (profileEditForm) {
+                profileEditForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(profileEditForm);
+                    updateProfile(formData);
+                });
+            }
+            
+            // Password change form
+            const passwordChangeForm = document.getElementById('passwordChangeForm');
+            if (passwordChangeForm) {
+                passwordChangeForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(passwordChangeForm);
+                    updatePassword(formData);
+                });
+            }
+            
+            // Close modals when clicking outside
+            document.addEventListener('click', function(event) {
+                const modals = ['loginModal', 'registerModal', 'eventModal', 'profileEditModal', 'viewProfileModal', 'forgotPasswordModal'];
+                modals.forEach(modalId => {
+                    const modal = document.getElementById(modalId);
+                    if (event.target === modal) {
+                        if (modalId === 'loginModal') toggleLoginModal();
+                        if (modalId === 'registerModal') toggleRegisterModal();
+                        if (modalId === 'eventModal') toggleEventModal();
+                        if (modalId === 'profileEditModal') toggleProfileEditModal();
+                        if (modalId === 'viewProfileModal') toggleViewProfileModal();
+                        if (modalId === 'forgotPasswordModal') toggleForgotPasswordModal();
+                    }
+                });
+            });
+
+            // Active navigation highlighting
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('nav a');
+            
+            window.addEventListener('scroll', function() {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (scrollY >= (sectionTop - 100)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('text-gray-900');
+                    link.classList.add('text-gray-500');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.remove('text-gray-500');
+                        link.classList.add('text-gray-900');
+                    }
+                });
+            });
+
+            // Check if user is already logged in
+            checkLoginStatus();
+            renderAlumniCards();
+        });
+
+        async function deleteProfile(alumniId) {
+            if (!confirm('Are you sure you want to delete your profile? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                // For now, just logout since we don't have delete endpoint
+                alert('Profile deletion feature coming soon!');
+                // logout();
+            } catch (error) {
+                alert('Failed to delete profile: ' + error.message);
+            }
+        }
+
+        // Test API connection on page load
+        async function testApiConnection() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    console.log('✅ API connection successful');
+                } else {
+                    console.error('❌ API connection failed');
+                }
+            } catch (error) {
+                console.error('❌ Cannot connect to API:', error);
+                // Show connection error to user
+                showConnectionError();
+            }
+        }
+
+        function showConnectionError() {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'fixed top-4 right-4 bg-red-500 text-white p-4 rounded-lg shadow-lg z-50';
+            errorDiv.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <span>Cannot connect to server. Make sure the backend is running on port 3000.</span>
+                </div>
+            `;
+            document.body.appendChild(errorDiv);
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+
+        // Test connection immediately
+        testApiConnection();
+    </script>
+</body>
+</html>
